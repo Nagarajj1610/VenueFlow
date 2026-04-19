@@ -1,0 +1,27 @@
+# Android
+build/
+.gradle/
+local.properties
+*.iml
+.idea/
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aar
+
+# Kotlin
+*.class
+*.kt.lint
+
+# Firebase
+google-services.json
+
+# Functions
+functions/node_modules/
+functions/lib/
+functions/.runtimeconfig.json
+
+# Misc
+.DS_Store
+*.log

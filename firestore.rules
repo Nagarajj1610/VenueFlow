@@ -1,0 +1,38 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Helper function to check role
+    function hasRole(role) {
+      return request.auth != null && request.auth.token.role == role;
+    }
+    
+    // Attendees can only read their own ticket and orders
+    match /tickets/{ticketId} {
+      allow read: if request.auth != null && (request.auth.uid == resource.data.userId || hasRole('admin'));
+      allow write: if hasRole('owner');
+    }
+    
+    match /orders/{orderId} {
+      allow read, write: if request.auth != null && (request.auth.uid == resource.data.userId || hasRole('vendor') || hasRole('admin'));
+    }
+    
+    // Help requests
+    match /help_requests/{requestId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null && hasRole('attendee');
+      allow update: if hasRole('staff') || hasRole('admin');
+    }
+    
+    // Crowd density (Admin/Owner only)
+    match /crowd_density/{blockId} {
+      allow read: if request.auth != null;
+      allow write: if hasRole('admin') || hasRole('owner');
+    }
+    
+    // Config and everything else
+    match /{path=**} {
+      allow read, write: if hasRole('owner');
+    }
+  }
+}
